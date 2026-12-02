@@ -6,7 +6,7 @@ from datetime import timedelta
 import click
 from flask import current_app
 
-from app.common import clock
+from app.common import clock, events
 from app.extensions import db
 from app.models import Board, Card, Column, Notification, NotificationPreference, User
 
@@ -44,6 +44,7 @@ def _create(rows, type_, today):
         for r in rows
     ]
     result = db.session.execute(_insert()(Notification).values(values).on_conflict_do_nothing())
+    events.notify_users(db.session, [r.assignee_id for r in rows])
     return max(result.rowcount, 0)
 
 

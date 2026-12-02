@@ -6742,6 +6742,112 @@
         "description": "503 when the database does not answer within 5 seconds.",
         "security": []
       }
+    },
+    "/api/stream/ticket": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamTicketEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "stream"
+        ],
+        "summary": "Issue a stream URL",
+        "description": "EventSource cannot send the Authorization header, so the client asks for a signed URL first. It is valid 60 seconds.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/stream": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "user",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "exp",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "sig",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "Event frames"
+          },
+          "429": {
+            "description": "Rate limited; see Retry-After and error.details.retry_after",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "stream"
+        ],
+        "summary": "Open the live update stream",
+        "description": "No Token: access is the signed URL from POST /stream/ticket. Sends `board` events (`board_id`) for boards the user can open and `notification` events (`user_id`) for the user's own inbox. Events carry ids only; fetch the data through the normal endpoints. The stream closes after 30 minutes; reconnect with a new ticket.",
+        "security": []
+      }
     }
   },
   "info": {
@@ -6796,6 +6902,10 @@
     {
       "name": "health",
       "description": "Liveness for containers and deploys. No Token needed."
+    },
+    {
+      "name": "stream",
+      "description": "Live updates over Server-Sent Events"
     }
   ],
   "openapi": "3.0.3",
@@ -9941,6 +10051,44 @@
               },
               {
                 "$ref": "#/components/schemas/Health"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "StreamTicket": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Signed stream URL for EventSource; valid 60 seconds"
+          },
+          "expires_at": {
+            "type": "integer",
+            "description": "Unix time the URL stops working"
+          }
+        }
+      },
+      "StreamTicketEnvelope": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "boolean",
+            "description": "True when the HTTP status is 2xx"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/StreamTicket"
               }
             ]
           }

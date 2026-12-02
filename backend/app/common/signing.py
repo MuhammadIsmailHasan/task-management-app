@@ -4,6 +4,7 @@ import hmac
 from flask import current_app
 
 TTL_SECONDS = 900
+STREAM_TTL_SECONDS = 60
 
 
 def api_base():
@@ -52,3 +53,12 @@ def avatar_url(user_id, now, secret=None):
 
 def verify_avatar_signature(user_id, exp, sig, now, secret=None):
     return verify_file_signature(user_id, exp, sig, now, secret, scope="avatar")
+
+
+def stream_url(user_id, now, secret=None):
+    exp = int(now.timestamp()) + STREAM_TTL_SECONDS
+    return f"{api_base()}/stream?user={user_id}&exp={exp}&sig={_mac(user_id, exp, secret, 'stream')}", exp
+
+
+def verify_stream_signature(user_id, exp, sig, now, secret=None):
+    return verify_file_signature(user_id, exp, sig, now, secret, scope="stream")

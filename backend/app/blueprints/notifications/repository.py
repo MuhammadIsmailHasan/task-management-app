@@ -1,6 +1,6 @@
 from flask import current_app
 
-from app.common import clock
+from app.common import clock, events
 from app.extensions import db
 from app.models import Board, Card, Column, Notification, NotificationPreference, User
 
@@ -22,6 +22,7 @@ def insert_ignore(user_id, card_id, type_, notify_date):
         .on_conflict_do_nothing()
     )
     db.session.execute(stmt)
+    events.notify_users(db.session, [user_id])
 
 
 def preference_enabled(user_id, type_):
@@ -57,6 +58,7 @@ def add_board(user_id, board_id, type_, actor_id=None, join_request_id=None):
         .on_conflict_do_nothing()
     )
     db.session.execute(stmt)
+    events.notify_users(db.session, [user_id])
 
 
 def cards_due(today):

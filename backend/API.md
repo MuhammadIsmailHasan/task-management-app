@@ -293,6 +293,17 @@ For containers and deploys. No Token, no rate limit.
 |---|---|---|---|---|---|
 | GET | `/api/health` | Public | 200 | 503 | Whether the database answers |
 
+### stream
+
+Live updates over Server-Sent Events. Events carry ids only; the client fetches the data through the normal endpoints.
+
+| Method | Path | Auth | Success | Errors | Summary |
+|---|---|---|---|---|---|
+| POST | `/api/stream/ticket` | Token | 200 | 401 | `{ url, expires_at }`: a signed stream URL valid 60 seconds (EventSource cannot send the Authorization header) |
+| GET | `/api/stream` | Signed URL | 200 | 401, 429 | `text/event-stream`: `ready` once, then `board` (`board_id`, boards the user can open) and `notification` (`user_id`, the user's own inbox); a comment ping every 25 seconds; closes after 30 minutes; at most 5 open streams per user in each worker process |
+
+Changes are published from the database session after a flush. On PostgreSQL they go through `pg_notify` on channel `revoboard`, so they leave only when the transaction commits and reach every Gunicorn worker and the scheduler's reminders. No table stores them. The response sends `X-Accel-Buffering: no` so nginx does not hold frames back. Gunicorn must run a threaded worker (`--worker-class gthread`) because each open stream holds a thread.
+
 ## Examples
 
 Register:

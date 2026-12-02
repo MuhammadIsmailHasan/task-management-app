@@ -89,6 +89,9 @@ def create_app(config_overrides=None):
 
     db.init_app(app)
     from app import models
+    from app.common import events
+
+    events.register()
 
     migrate.init_app(app, db)
     jwt.init_app(app)
