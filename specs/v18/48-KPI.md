@@ -23,4 +23,4 @@
 7. [KPI-07] My tasks SHALL show, under its title, a "My performance" card with the same six tiles from `/api/me/kpi` for the last 30 days. A Member sees only this; a Member has no Dashboard.
 8. [KPI-08] THE KPI UI SHALL use Design_System parts only (the section card, the `rounded-ui bg-surface p-item` tile, `BaseBadge`), no new token.
 9. [KPI-09] `flask seed-data` SHALL write `card.moved` history with column names for the demo Cards (Todo to In Progress at the start date, through Review, some through Revision, to Done at `completed_at`), so every KPI has data.
-10. [KPI-10] Out of scope now, next steps: PDF export of the KPIs and live updates (SSE).
+10. [KPI-10] Out of scope now, next steps: PDF export of the KPIs and live updates (SSE). (Round 10: live updates are built, see Requirement 75; PDF export is still next.)

@@ -1,5 +1,14 @@
 
 
+### Round 10 within V18 - 2026-11-28 (owner request; specs and build together)
+- **Requirement 75 (new, `specs/v18/49-LIVE-UPDATES.md`):** live updates over Server-Sent Events (LIVE-01 to LIVE-09).
+- **API:** `POST /api/stream/ticket` returns a signed stream URL valid 60 seconds; `GET /api/stream` sends `board` and `notification` events with ids only, filtered by Board access and inbox owner.
+- **Delivery:** published from the database session after a flush; PostgreSQL `pg_notify` on channel `revoboard` reaches every worker and the scheduler's due reminders. No database change.
+- **Server:** Gunicorn switches to `gthread` with 16 threads; Nginx needs no change (`X-Accel-Buffering: no`, 25-second ping).
+- **UI:** the Board reloads after another person's change (not during a drag); the inbox dot and list update when a notification arrives.
+- **Checks:** backend 510 tests and frontend 405 tests pass, `tsc` passes; end to end on PostgreSQL with two `gthread` workers: events arrive, a user off the Board gets none, and 20 open streams leave the API answering in under 10 ms a call.
+- **Task:** 40.31 (done).
+
 ### Round 9 within V18 - 2026-11-28 (owner request; specs and build together)
 - **Requirement 74 (new, `specs/v18/48-KPI.md`):** six KPIs per person and for the team: On-time rate, Throughput, Overdue now, Cycle time, Rework rate, Open workload (KPI-01, KPI-02).
 - **API (KPI-03 to KPI-05):** `GET /api/analytics/kpi` (Supervisor, Manager, Admin; the Dashboard scope and range) and `GET /api/me/kpi` (every role). Cycle time and rework read `card.moved` history; four queries whatever the data size.
