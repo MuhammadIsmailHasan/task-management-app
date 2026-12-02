@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { onLive, startLive } from "@/lib/live";
 import { getSession, getStoredUser, storeUser, type Session } from "@/lib/session";
 import { panelTitle } from "@/lib/titles";
 import type { Board, Inbox, User } from "@/lib/types";
@@ -49,6 +50,19 @@ export function AppShell({ boards, children }: { boards: Board[]; children: Reac
   useEffect(() => {
     if (session) void refreshInbox();
   }, [session, refreshInbox]);
+
+  const liveUser = session?.userId ?? null;
+  useEffect(() => {
+    if (!liveUser) return;
+    const stop = startLive();
+    const off = onLive((event) => {
+      if (event.type === "notification" || event.type === "resync") void refreshInbox();
+    });
+    return () => {
+      off();
+      stop();
+    };
+  }, [liveUser, refreshInbox]);
 
   useEffect(() => {
     if (!session) return;

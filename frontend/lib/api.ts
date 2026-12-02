@@ -25,6 +25,7 @@ import type {
   Member,
   SharedBoard,
   SharedCard,
+  StreamTicket,
   Subtask,
   Throughput,
   User,
@@ -228,6 +229,9 @@ export const api = {
     savePreferences: (preferences: NotificationPreference[]) => call<{ preferences: NotificationPreference[] }>("PUT", "/me/notification-preferences", { body: { preferences } }),
     markRead: (id: string) => patch<Notification>(`/notifications/${id}/read`),
     readAll: () => patch<null>("/notifications/read-all"),
+  },
+  stream: {
+    ticket: () => post<StreamTicket>("/stream/ticket"),
   },
   analytics: {
     board: (id: string) => get<Analytics>(`/boards/${id}/analytics`),

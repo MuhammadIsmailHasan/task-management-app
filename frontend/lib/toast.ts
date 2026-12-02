@@ -33,8 +33,9 @@ const QUIET_SUCCESS: Array<[RegExp, string?]> = [
   [/^\/cards\/[^/]+\/move$/],
   [/^\/comments\/[^/]+\/priority$/],
   [/^\/cards\/[^/]+\/unarchive$/],
+  [/^\/stream\//],
 ];
-const OWN_ERRORS: RegExp[] = [/^\/auth\/(login|register|verify|resend-verification)$/];
+const OWN_ERRORS: RegExp[] = [/^\/auth\/(login|register|verify|resend-verification)$/, /^\/stream\//];
 
 export function quietSuccess(method: string, path: string): boolean {
   return QUIET_SUCCESS.some(([re, m]) => re.test(path) && (!m || m === method));

@@ -161,6 +161,13 @@ export interface Notification {
   created_at: string | null;
 }
 
+export interface StreamTicket {
+  url: string;
+  expires_at: number;
+}
+
+export type LiveEvent = { type: "board"; board_id: string } | { type: "notification"; user_id: string } | { type: "resync" };
+
 export interface Inbox {
   items: Notification[];
   unread_count: number;

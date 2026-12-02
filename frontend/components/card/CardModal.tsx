@@ -15,9 +15,10 @@ import { BaseModal } from "@/components/shared/BaseModal";
 import { useShell } from "@/components/shell/ShellContext";
 import { useFieldSave } from "@/hooks/useFieldSave";
 import { api } from "@/lib/api";
-import { buildPatch, toDraft, type Draft, type FieldKey } from "@/lib/autosave";
+import { buildPatch, keepEdits, toDraft, type Draft, type FieldKey } from "@/lib/autosave";
 import { isRangeValid } from "@/lib/dates";
 import { ApiError } from "@/lib/http";
+import { LIVE_DEBOUNCE_MS, onLive } from "@/lib/live";
 import { withSubtasks } from "@/lib/progress";
 import type { Board, Card, Category, Column, Comment, Member } from "@/lib/types";
 import { CardActivity } from "./CardActivity";
@@ -101,6 +102,33 @@ export function CardModal({ cardId, board, columns, categories, onClose, onChang
   }, [load]);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = async () => {
+      try {
+        const [fresh] = await Promise.all([api.cards.get(cardId), liveRef.current.reloadComments()]);
+        const prev = latest.current;
+        if (!prev) return;
+        const seen = new Set((fresh.activity ?? []).map((a) => a.id));
+        const next = { ...fresh, activity: [...(fresh.activity ?? []), ...(prev.activity ?? []).filter((a) => !seen.has(a.id))] };
+        latest.current = next;
+        setCard(next);
+        setDraft((d) => (d ? keepEdits(d, toDraft(prev), toDraft(fresh)) : toDraft(fresh)));
+      } catch {
+        return;
+      }
+    };
+    const off = onLive((event) => {
+      if (event.type !== "resync" && !(event.type === "board" && event.board_id === board.id)) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => void refresh(), LIVE_DEBOUNCE_MS);
+    });
+    return () => {
+      off();
+      clearTimeout(timer);
+    };
+  }, [cardId, board.id]);
+
+  useEffect(() => {
     const plain = () => api.boards.members(board.id, false, true).then(setMembers).catch(() => setMembers([]));
     if (staff) api.boards.members(board.id, true, true).then(setMembers).catch(plain);
     else void plain();
@@ -114,6 +142,9 @@ export function CardModal({ cardId, board, columns, categories, onClose, onChang
     },
     [cardId],
   );
+
+  const liveRef = useRef({ reloadComments: () => Promise.resolve() });
+  liveRef.current = { reloadComments: () => (comments === undefined ? Promise.resolve() : loadComments(sort, comments.length)) };
 
   async function loadMoreComments() {
     setMoreBusy(true);

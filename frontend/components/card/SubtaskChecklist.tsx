@@ -95,6 +95,7 @@ export function SubtaskChecklist({ cardId, subtasks, canEdit, onChange }: Subtas
               onChange={(e) => guard(async () => replace(await api.subtasks.update(s.id, { is_done: e.target.checked })))}
             />
             <BaseInput
+              key={s.title}
               className={s.is_done ? "min-h-control-sm flex-1 border-transparent text-ink-muted line-through" : "min-h-control-sm flex-1 border-transparent"}
               aria-label={`Subtask title: ${s.title}`}
               defaultValue={s.title}

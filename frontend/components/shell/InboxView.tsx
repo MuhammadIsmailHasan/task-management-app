@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BaseBadge } from "@/components/shared/BaseBadge";
 import { BaseButton } from "@/components/shared/BaseButton";
 import { BaseSegmented } from "@/components/shared/BaseSegmented";
@@ -9,6 +9,7 @@ import { BaseAlert } from "@/components/shared/BaseField";
 import { usePagedList } from "@/hooks/usePagedList";
 import { api } from "@/lib/api";
 import { formatWhen } from "@/lib/activity";
+import { onLive } from "@/lib/live";
 import { hrefFor, sentenceFor } from "@/lib/inbox";
 import type { Notification } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,13 @@ export function InboxView() {
   const [version, setVersion] = useState(0);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [error, setError] = useState<string | null>(null);
+  useEffect(
+    () =>
+      onLive((event) => {
+        if (event.type === "notification" || event.type === "resync") setVersion((v) => v + 1);
+      }),
+    [],
+  );
   const list = usePagedList(async (page) => (await api.notifications.inbox(filter === "unread" ? { ...page, unread: true } : page)).items, [version, filter]);
 
   async function run(action: () => Promise<unknown>) {

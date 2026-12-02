@@ -7,6 +7,7 @@ import { useShell } from "@/components/shell/ShellContext";
 import { api } from "@/lib/api";
 import { CATEGORIES_CHANGED } from "@/lib/categories";
 import { ApiError } from "@/lib/http";
+import { LIVE_DEBOUNCE_MS, onLive } from "@/lib/live";
 import { computeDropOrder, needsRebalance } from "@/lib/ordering";
 import { toast } from "@/lib/toast";
 import type { Board as BoardT, Card, Category, Comment, Member } from "@/lib/types";
@@ -167,6 +168,66 @@ export function BoardView({ view = "board", board, initialCards, initialCategori
     const t = setTimeout(refetch, 250);
     return () => clearTimeout(t);
   }, [refetch]);
+
+  const sync = useCallback(async () => {
+    try {
+      const [fresh, nextCategories, nextMembers, nextCards] = await Promise.all([
+        api.boards.get(board.id),
+        api.categories.listForBoard(board.id),
+        api.boards.members(board.id),
+        api.cards.listForBoard(board.id, { search: search || undefined, category: categoryId ?? undefined }),
+      ]);
+      if (fresh.columns) setColumns(fresh.columns);
+      setCategories(nextCategories);
+      setMembers(nextMembers);
+      setCards(nextCards);
+    } catch {
+      return;
+    }
+  }, [board.id, search, categoryId]);
+
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let dragging = false;
+    let stale = false;
+    const run = () => {
+      if (dragging) {
+        stale = true;
+        return;
+      }
+      void syncRef.current();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(run, LIVE_DEBOUNCE_MS);
+    };
+    const onDragStart = () => {
+      dragging = true;
+    };
+    const onDragEnd = () => {
+      dragging = false;
+      if (stale) {
+        stale = false;
+        schedule();
+      }
+    };
+    const off = onLive((event) => {
+      if (event.type === "resync" || (event.type === "board" && event.board_id === board.id)) schedule();
+    });
+    window.addEventListener("dragstart", onDragStart, true);
+    window.addEventListener("dragend", onDragEnd, true);
+    window.addEventListener("drop", onDragEnd, true);
+    return () => {
+      off();
+      clearTimeout(timer);
+      window.removeEventListener("dragstart", onDragStart, true);
+      window.removeEventListener("dragend", onDragEnd, true);
+      window.removeEventListener("drop", onDragEnd, true);
+    };
+  }, [board.id]);
 
   async function onMove(cardId: string, columnId: string, index: number) {
     const snapshot = cards;

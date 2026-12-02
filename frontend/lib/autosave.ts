@@ -23,6 +23,14 @@ export const toDraft = (c: Card): Draft => ({
   assignee_id: c.assignee_id ?? "",
 });
 
+export function keepEdits(draft: Draft, saved: Draft, fresh: Draft): Draft {
+  const next = { ...fresh };
+  for (const key of Object.keys(draft) as (keyof Draft)[]) {
+    if (draft[key] !== saved[key]) (next as Record<keyof Draft, unknown>)[key] = draft[key];
+  }
+  return next;
+}
+
 export function buildPatch(field: FieldKey, saved: Draft, draft: Draft): CardInput | null {
   switch (field) {
     case "title": {
