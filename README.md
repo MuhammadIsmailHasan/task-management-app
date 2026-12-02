@@ -37,6 +37,7 @@ These accounts are public and shared. Do not enter real or private data; anyone 
 | Views | Board, List, Calendar, Archived; due badges (Overdue, Due tomorrow) |
 | Dashboard | Overview, completed per week, overdue, due on a day, top priority, finished on time; filters by board, member, and dates |
 | My Tasks | Your assigned cards grouped by due date |
+| Live updates | One Server-Sent Events stream per tab: the board, the open card (fields, subtasks, comments, activity), and the inbox update when someone else changes them, with no refresh |
 | Notifications | Inbox with All and Unread; assignment, comments, changes, subtasks, and due-today and due-tomorrow reminders every 15 minutes |
 | Admin | Users table with role, active, and available switches, paged |
 
@@ -136,6 +137,8 @@ SEED_PASSWORD=12345678 .venv/bin/flask --app app:create_app seed-data
 `admin@example.com`, `manager@example.com`, `supervisor@example.com`, `supervisor2@example.com`, `member@example.com`, `member2@example.com`, `member3@example.com`.
 
 With `MAIL_BACKEND=console` the confirmation emails are written to the backend log instead of being sent; open the link from there to confirm a new account. Production uses Gmail SMTP (`MAIL_BACKEND=smtp` and the `SMTP_*` variables).
+
+Live updates need the database to be PostgreSQL (`LISTEN`/`NOTIFY`) and a server that allows several threads. `flask run` does; in production Gunicorn runs `--worker-class gthread --threads 16` (see [deploy/README.md](deploy/README.md)). Unsaved edits in an open card are kept when a live update arrives.
 
 Due-date reminders: `flask notify-due` runs once; `flask run-scheduler` runs it every 15 minutes.
 

@@ -1302,7 +1302,7 @@ V14 (draft) adds group 37, production deployment. 37.1 blocks the deployment tas
     - `AttachmentLink.tsx`, `AttachmentList.tsx`, `SharedCardModal.tsx`, `InviteCard.tsx`, `InviteJoin.tsx`, `invite/[token]/page.tsx`, `landing/sections.tsx`; tests `attachment-link.test.tsx`, `v12.test.tsx`, `v16-landing.test.tsx`.
     - _Requirements: 73.15 to 73.17_
   - [x] 40.31 Round 10 within V18: live updates over SSE
-    - `app/common/events.py`, `app/common/signing.py`, `app/blueprints/stream/`, `notifications/repository.py`, `jobs/due.py`, `deploy/bare/run.sh`, `backend/Dockerfile`; `lib/live.ts`, `AppShell.tsx`, `InboxView.tsx`, `BoardView.tsx`; tests `test_stream.py`, `live.test.ts`.
+    - `app/common/events.py`, `app/common/signing.py`, `app/blueprints/stream/`, `notifications/repository.py`, `jobs/due.py`, `deploy/bare/run.sh`, `backend/Dockerfile`; `lib/live.ts`, `lib/autosave.ts`, `AppShell.tsx`, `InboxView.tsx`, `BoardView.tsx`, `CardModal.tsx`, `SubtaskChecklist.tsx`; tests `test_stream.py`, `live.test.ts`, `board-live.test.tsx`, `card-live.test.tsx`.
     - _Requirements: 75.1 to 75.9_
   - [x] 40.19 Tests, width check, documents
     - _Requirements: 72.1 to 72.3, 72.5_

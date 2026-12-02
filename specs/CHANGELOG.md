@@ -5,8 +5,8 @@
 - **API:** `POST /api/stream/ticket` returns a signed stream URL valid 60 seconds; `GET /api/stream` sends `board` and `notification` events with ids only, filtered by Board access and inbox owner.
 - **Delivery:** published from the database session after a flush; PostgreSQL `pg_notify` on channel `revoboard` reaches every worker and the scheduler's due reminders. No database change.
 - **Server:** Gunicorn switches to `gthread` with 16 threads; Nginx needs no change (`X-Accel-Buffering: no`, 25-second ping).
-- **UI:** the Board reloads after another person's change (not during a drag); the inbox dot and list update when a notification arrives.
-- **Checks:** backend 510 tests and frontend 405 tests pass, `tsc` passes; end to end on PostgreSQL with two `gthread` workers: events arrive, a user off the Board gets none, and 20 open streams leave the API answering in under 10 ms a call.
+- **UI:** the Board reloads after another person's change (not during a drag; a drop also ends the drag, which fixed live updates stopping after the first drag); the open Card modal reloads its fields, Subtasks, Attachments, Comments, and activity and keeps any field the user is still editing; the inbox dot and list update when a notification arrives.
+- **Checks:** backend 510 tests and frontend 412 tests pass, `tsc` passes; end to end on PostgreSQL with two `gthread` workers: events arrive, a user off the Board gets none, and 20 open streams leave the API answering in under 10 ms a call.
 - **Task:** 40.31 (done).
 
 ### Round 9 within V18 - 2026-11-28 (owner request; specs and build together)
