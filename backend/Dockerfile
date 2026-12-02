@@ -7,4 +7,4 @@ COPY . .
 RUN useradd --uid 1000 --create-home app
 USER app
 ENTRYPOINT ["sh", "/app/entrypoint.sh"]
-CMD ["gunicorn", "--workers", "3", "--bind", "127.0.0.1:5001", "app:create_app()"]
+CMD ["gunicorn", "--workers", "3", "--worker-class", "gthread", "--threads", "16", "--bind", "127.0.0.1:5001", "app:create_app()"]

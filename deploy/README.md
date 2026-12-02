@@ -63,6 +63,14 @@ One Next.js process serves the landing page at `/` and every app page under `/ap
 4. Restart: `sudo supervisorctl restart revoboard:`.
 5. Rollback to V16 needs the V16 nginx file and the V16 `.env` (it needs `SITE_URL` and `APP_URL`); the database schema stays, because a migration never goes back.
 
+## Live updates (SSE)
+
+The Backend streams live updates at `/app/api/stream` (Server-Sent Events). Gunicorn runs `--worker-class gthread --threads 16` (`deploy/bare/run.sh`), because each open stream holds one thread; the default sync worker would let three open tabs block every other request. Events travel between workers and from the scheduler through PostgreSQL `LISTEN`/`NOTIFY` on channel `revoboard`; nothing is stored and there is no migration.
+
+Nginx needs no change: the stream answers with `X-Accel-Buffering: no`, so Nginx passes each event on at once, and it sends a ping every 25 seconds, inside Nginx's default 60-second `proxy_read_timeout`.
+
+If live updates misbehave, the app still works without them: pages load data as before. A rollback (see the table above) switches the release but keeps the threaded worker, because supervisor runs `run.sh` from `/srv/revoboard/app`; earlier releases run on it unchanged.
+
 ## Domain and TLS, later
 
 Publish ports 80 and 443, add one certificate to Nginx and redirect plain HTTP to HTTPS, switch `ALLOWED_ORIGINS` and `PUBLIC_BASE_URL` to the `https://` origin (the session cookie turns `Secure` by itself on an `https:` page), then run `bash deploy/bare/setup.sh https://<host>` and deploy again. Setup keeps an existing Nginx site, so TLS settings added on the server (for example by Certbot) stay. When the site file does not exist yet, setup copies `deploy/nginx/revoboard.conf` and disables the other enabled sites.
