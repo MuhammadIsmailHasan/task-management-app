@@ -65,6 +65,8 @@ def _load_config(overrides):
         "SMTP_USER": (env.get("SMTP_USER") or "").strip(),
         "SMTP_PASSWORD": env.get("SMTP_PASSWORD") or "",
         "MAIL_FROM": (env.get("MAIL_FROM") or "").strip(),
+        "S3_BUCKET": (env.get("S3_BUCKET") or "").strip(),
+        "S3_REGION": (env.get("S3_REGION") or env.get("AWS_REGION") or "").strip(),
     }
     app_env = (env.get("APP_ENV") or "production").strip().lower()
     config["MAIL_BACKEND"] = (env.get("MAIL_BACKEND") or ("console" if app_env in ("development", "testing") else "smtp")).strip().lower()

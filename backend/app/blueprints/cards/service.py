@@ -18,6 +18,7 @@ from app.common.due import due_state
 from app.common.errors import CardArchived, CardInDone, CardNotArchived, Forbidden, NotFound, ValidationError
 from app.common.identities import avatar_urls
 from app.common.ids import to_uuid
+from app.common.object_store import get_store
 from app.extensions import db
 
 ALLOWED_EXT = {
@@ -398,10 +399,8 @@ def add_attachment(actor, card_id, json_data, upload):
         mime = upload.mimetype or mimetypes.guess_type(upload.filename)[0] or ""
         if ext not in ALLOWED_EXT or mime not in ALLOWED_EXT[ext]:
             raise ValidationError("Only PDF, Word and RAR files are accepted")
-        directory = current_app.config["UPLOAD_DIR"]
-        os.makedirs(directory, exist_ok=True)
         stored = f"{uuidlib.uuid4().hex}{ext}"
-        upload.save(os.path.join(directory, stored))
+        get_store().put(stored, upload, mime)
         att = repo.add_attachment(card_id=card.id, name=upload.filename[:255], file_path=stored, mime_type=mime, created_by_id=_aid(actor))
     else:
         url = json_data.get("url")
@@ -435,10 +434,7 @@ def delete_attachment(actor, attachment_id):
     )
     db.session.commit()
     if path:
-        try:
-            os.remove(os.path.join(current_app.config["UPLOAD_DIR"], path))
-        except OSError:
-            pass
+        get_store().delete(path)
 
 
 def attachment_url(actor, attachment_id):

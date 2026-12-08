@@ -1,9 +1,10 @@
-from flask import request, send_file
+from flask import request
 from flask_smorest import Blueprint
 
 from app.blueprints.activity import repository as activity
 from app.blueprints.activity.schema import ActivitySchema
 from app.blueprints.cards import service
+from app.common.object_store import get_store
 from app.blueprints.cards.dto import serialize_attachment, serialize_card, serialize_subtask
 from app.blueprints.cards.schema import (
     AttachmentSchema,
@@ -209,5 +210,5 @@ def attachment_url(attachment_id):
     responses={"200": {"description": "File bytes", "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}},
 )
 def attachment_file(attachment_id):
-    path, att = service.attachment_file_path(attachment_id, request.args.get("exp"), request.args.get("sig"), request.args.get("st"))
-    return send_file(path, mimetype=att.mime_type, as_attachment=True, download_name=att.name)
+    _, att = service.attachment_file_path(attachment_id, request.args.get("exp"), request.args.get("sig"), request.args.get("st"))
+    return get_store().respond(att.file_path, att.mime_type, att.name)
