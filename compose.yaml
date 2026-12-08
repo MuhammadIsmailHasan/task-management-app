@@ -50,6 +50,7 @@ services:
       PORT: "3000"
       INTERNAL_API_URL: http://127.0.0.1:5001/api
       PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-}"
+      DEMO_PASSWORD: "${DEMO_PASSWORD:-}"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/app/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s

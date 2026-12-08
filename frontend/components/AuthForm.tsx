@@ -27,10 +27,10 @@ const ICON: Record<keyof Values, typeof User> = { full_name: User, identifier: A
 const GENERIC_LOGIN_ERROR = "Invalid username, email or password.";
 type Values = { full_name: string; identifier: string; username: string; email: string; password: string };
 
-export function AuthForm({ mode, next }: { mode: Mode; next?: string | null }) {
+export function AuthForm({ mode, next, initial }: { mode: Mode; next?: string | null; initial?: Partial<Pick<Values, "identifier" | "password">> }) {
   const router = useRouter();
   const copy = COPY[mode];
-  const [values, setValues] = useState<Values>({ full_name: "", identifier: "", username: "", email: "", password: "" });
+  const [values, setValues] = useState<Values>({ full_name: "", identifier: "", username: "", email: "", password: "", ...initial });
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
