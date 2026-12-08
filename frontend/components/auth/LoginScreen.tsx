@@ -16,9 +16,9 @@ export function LoginScreen({ next, demoPassword }: LoginScreenProps) {
   const initial = picked && demoPassword ? { identifier: picked.account.email, password: demoPassword } : undefined;
   const pick = (account: DemoAccount) => setPicked((cur) => ({ account, count: (cur?.count ?? 0) + 1 }));
   return (
-    <AuthSplitLayout aside={demoPassword && <DemoAccounts accounts={DEMO_ACCOUNTS} password={demoPassword} onPick={pick} className="hidden text-ink lg:flex" />}>
+    <AuthSplitLayout aside={demoPassword && <DemoAccounts accounts={DEMO_ACCOUNTS} password={demoPassword} onPick={pick} tone="brand" className="mt-section hidden max-w-auth lg:flex" />}>
       <AuthForm key={picked?.count ?? 0} mode="login" next={next} initial={initial} />
-      {demoPassword && <DemoAccounts accounts={DEMO_ACCOUNTS} password={demoPassword} onPick={pick} className="mt-section lg:hidden" />}
+      {demoPassword && <DemoAccounts accounts={DEMO_ACCOUNTS} password={demoPassword} onPick={pick} tone="plain" className="mt-section lg:hidden" />}
     </AuthSplitLayout>
   );
 }
