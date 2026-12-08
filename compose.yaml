@@ -10,7 +10,7 @@ x-service: &service
 
 x-backend: &backend
   <<: *service
-  image: revoboard-backend:${TAG:-local}
+  image: ${REGISTRY:-}revoboard/backend:${TAG:-local}
   env_file: ["${ENV_FILE:-/srv/revoboard/.env}"]
   volumes: ["${UPLOADS:-/var/lib/revoboard/uploads}:/data/uploads"]
 
@@ -43,7 +43,7 @@ services:
 
   frontend:
     <<: *service
-    image: revoboard-frontend:${TAG:-local}
+    image: ${REGISTRY:-}revoboard/frontend:${TAG:-local}
     build: { context: ./frontend, network: "${BUILD_NETWORK:-host}" }
     environment:
       HOSTNAME: 127.0.0.1
