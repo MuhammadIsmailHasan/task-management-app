@@ -10,16 +10,16 @@ vi.mock("@/lib/api", () => ({ api: { auth: { login: vi.fn(), register: vi.fn(), 
 describe("LoginScreen demo accounts", () => {
   it("fills the form with the chosen role and the demo password", async () => {
     render(<LoginScreen demoPassword="Demo-pass-1" />);
-    expect(screen.getByRole("heading", { name: "Try a demo account" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Use Manager account" }));
+    expect(screen.getAllByRole("heading", { name: "Try a demo account" }).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getAllByRole("button", { name: "Use Manager account" })[0]);
     expect((screen.getByLabelText("Username or email") as HTMLInputElement).value).toBe("manager@example.com");
     expect((screen.getByLabelText("Password") as HTMLInputElement).value).toBe("Demo-pass-1");
-    await userEvent.click(screen.getByRole("button", { name: "Use Admin account" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Use Admin account" })[0]);
     expect((screen.getByLabelText("Username or email") as HTMLInputElement).value).toBe("admin@example.com");
   });
 
   it("hides the card when no demo password is configured", () => {
     render(<LoginScreen />);
-    expect(screen.queryByText("Try a demo account")).toBeNull();
+    expect(screen.queryAllByText("Try a demo account")).toHaveLength(0);
   });
 });

@@ -6,17 +6,18 @@ interface DemoAccountsProps {
   accounts: readonly DemoAccount[];
   password: string;
   onPick: (account: DemoAccount) => void;
+  className?: string;
 }
 
-export function DemoAccounts({ accounts, password, onPick }: DemoAccountsProps) {
+export function DemoAccounts({ accounts, password, onPick, className }: DemoAccountsProps) {
   return (
-    <BaseCard title="Try a demo account" plain className="mt-section">
+    <BaseCard title="Try a demo account" className={className}>
       <p className="text-sm text-ink-muted">
         Pick a role to fill the form. Password: <code className="font-semibold text-ink">{password}</code>
       </p>
       <ul className="flex flex-col gap-label">
         {accounts.map((account) => (
-          <li key={account.email} className="flex items-center justify-between gap-field rounded-ui bg-surface p-item">
+          <li key={account.email} className="flex items-center justify-between gap-field rounded-ui bg-surface px-3 py-2">
             <div className="flex min-w-0 flex-col">
               <span className="text-sm font-semibold">{account.role}</span>
               <span className="truncate text-xs text-ink-muted">{account.email}</span>
